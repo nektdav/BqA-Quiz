@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz - Στέλεχος Επεξεργασίας Σίτου και Αρτοσκευασμάτων</title>
+  <style>
+    :root {
+      --bg-page: #f3f5fb;
+      --bg-card: #ffffff;
+      --border-card: #d7ddf0;
+      --accent: #3b82f6;
+      --accent-soft: #e0ecff;
+      --correct: #22c55e;
+      --correct-soft: #dcfce7;
+      --wrong: #ef4444;
+      --wrong-soft: #fee2e2;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1.5rem 3rem;
+      line-height: 1.5;
+      background: radial-gradient(circle at top, #e0ebff 0, #f3f5fb 55%, #eef2ff 100%);
+      color: var(--text-main);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 0.25rem;
+      font-size: 1.9rem;
+    }
+
+    h2 {
+      margin-top: 2rem;
+      border-bottom: 2px solid rgba(148, 163, 184, 0.3);
+      padding-bottom: 0.3rem;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #1f2937;
+    }
+
+    h2::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+    }
+
+    p.intro {
+      text-align: center;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+      font-size: 0.95rem;
+    }
+
+    .legend {
+      display: inline-flex;
+      gap: 0.8rem;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      padding: 0.35rem 0.9rem;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+    }
+
+    .legend-dot.correct {
+      background: var(--correct);
+    }
+
+    .legend-dot.wrong {
+      background: var(--wrong);
+    }
+
+    .question {
+      border-radius: 14px;
+      padding: 1rem 1.1rem 0.9rem;
+      margin-top: 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .question::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.08), transparent 55%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease-out;
+    }
+
+    .question:hover::before {
+      opacity: 1;
+    }
+
+    .q-text {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.98rem;
+    }
+
+    .answers {
+      list-style: none;
+      padding-left: 0;
+      margin: 0 0 0.5rem 0;
+    }
+
+    .answers li {
+      margin: 0.25rem 0;
+      padding: 0.25rem 0.4rem;
+      border-radius: 8px;
+      transition: background 0.15s ease-out, transform 0.08s ease-out, box-shadow 0.1s ease-out;
+      display: flex;
+      align-items: center;
+    }
+
+    .answers li:hover {
+      background: #f3f4ff;
+      transform: translateY(-1px);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    .answers input {
+      margin-right: 0.4rem;
+      accent-color: var(--accent);
+    }
+
+    .answers label {
+      cursor: pointer;
+      font-size: 0.93rem;
+    }
+
+    .correct-highlight {
+      background-color: var(--correct-soft) !important;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.4);
+      font-weight: 600;
+    }
+
+    .wrong-highlight {
+      background-color: var(--wrong-soft) !important;
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.4);
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.6rem;
+    }
+
+    button {
+      cursor: pointer;
+      border-radius: 999px;
+      border: none;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform 0.08s ease-out, box-shadow 0.12s ease-out, background 0.12s ease-out;
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: none !important;
+    }
+
+    .show-answer {
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    }
+
+    .show-answer:hover {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+    }
+
+    .reset-answer {
+      background: #e5e7eb;
+      color: #111827;
+      box-shadow: 0 3px 8px rgba(148, 163, 184, 0.5);
+    }
+
+    .reset-answer:hover {
+      background: #d1d5db;
+    }
+
+    .show-answer::before {
+      content: "✓";
+      font-size: 0.9rem;
+    }
+
+    .reset-answer::before {
+      content: "↺";
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        margin: 1.2rem auto;
+        padding: 0 0.8rem 2rem;
+      }
+
+      .question {
+        padding: 0.9rem 0.85rem;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+    }
+	
+	#score-panel {
+  margin: 2rem 0 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+}
+
+#score-output {
+  font-size: 0.9rem;
+  color: #111827;
+}
+
+#score-output span.percentage {
+  font-weight: 600;
+}
+
+#score-output span.details {
+  color: #6b7280;
+  margin-left: 0.4rem;
+}
+
+#score-panel button {
+  box-shadow: 0 3px 8px rgba(148, 163, 184, 0.4);
+}
+
+#score-panel button#calc-score {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  color: #ffffff;
+}
+
+#score-panel button#calc-score:hover {
+  background: linear-gradient(135deg, #15803d, #16a34a);
+}
+
+#score-panel button#reset-all {
+  background: #e5e7eb;
+  color: #111827;
+}
+
+#score-panel button#reset-all:hover {
+  background: #d1d5db;
+}
+
+@media (max-width: 640px) {
+  #score-panel {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+  </style>
+</head>
+<body>
+
+<h1>Quiz - Στέλεχος Επεξεργασίας Σίτου και Αρτοσκευασμάτων</h1>
+<p class="intro">Επίλεξε απαντήσεις και μετά πάτα «Δείξε σωστές» σε κάθε ερώτηση για να δεις τη λύση.</p>
+
+<div id="score-panel">
+  <button id="calc-score">Υπολόγισε το σκορ μου</button>
+  <button id="reset-all">Καθάρισε όλες τις απαντήσεις</button>
+  <div id="score-output" aria-live="polite">
+    <!-- Εδώ θα εμφανίζεται το αποτέλεσμα -->
+  </div>
+</div>
+
+
+<div class="legend">
+  <span><span class="legend-dot correct"></span> Σωστή επιλογή</span>
+  <span><span class="legend-dot wrong"></span> Λάθος επιλογή που έχεις τικάρει</span>
+</div>
+
+<!-- ========================================= -->
+<!-- ΕΝΟΤΗΤΑ 1: Πρώτες ύλες & θρεπτικά συστατικά -->
+<!-- ========================================= -->
+<h2>Ενότητα 1: Πρώτες ύλες &amp; θρεπτικά συστατικά</h2>
+
+<!-- Q1 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    1. Τι από τα παρακάτω ΔΕΝ αποτελεί απλή πρωτεΐνη;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q1"> (1) Αλβουμίνες</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q1"> (2) Ιστόνες</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q1"> (3) Χρωμοπρωτεΐνες</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q1"> (4) Σκληροπρωτεΐνες</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    2. Η ζαχαρόπαστα είναι μια πολύ γλυκιά βρώσιμη ζύμη ζάχαρης με βασικά συστατικά:
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q2"> (1) ζάχαρη και αβγό</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q2"> (2) ζάχαρη και γλυκόζη</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q2"> (3) ζάχαρη και βούτυρο</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q2"> (4) ζάχαρη, αβγό, βούτυρο και γλυκόζη</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q3 -->
+<div class="question" data-type="multi">
+  <div class="q-text">
+    3. Επιλέξτε δύο (2) τυριά με υψηλά λιπαρά.
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="checkbox" name="q3"> (1) Φέτα</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="checkbox" name="q3"> (2) Ανθότυρο</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q3"> (3) Παρμεζάνα</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="checkbox" name="q3"> (4) Cottage</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q4 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    4. Τι είναι η λιπαρή ύλη «σόρτενιν»;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q4"> (1) Μίγμα φυσικού ή υδρογονωμένου λίπους με έλαια επεξεργασμένα</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q4"> (2) Υδρογονωμένα λιπαρά, κυρίως κορεσμένα TG, που χρησιμοποιούνται ως φθηνό υποκατάστατο λιπών και ελαίων</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q4"> (3) Μαγειρικό λίπος</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q4"> (4) Μίγματα φυσικού ή υδρογονωμένου λίπους με έλαια μη επεξεργασμένα (ραφινέ)</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q5 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    5. Η βιταμίνη Α…
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q5"> (1) δεν καταστρέφεται από κοινές τεχνικές μαγειρικής, χάνεται μέρος της μόνο όταν τα τρόφιμα μαγειρεύονται με λάδι</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q5"> (2) καταστρέφεται σε παρατεταμένη έκθεση σε υψηλή θερμοκρασία</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q5"> (3) καταστρέφεται από το φως του ήλιου και το οξυγόνο</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q5"> (4) αποσυντίθεται από αλκάλια και έντονη θέρμανση</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q6 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    6. Ως αρτοποιός τι πρώτες ύλες θα χρειαστείτε για την παρασκευή ενός απλού αρτοσκευάσματος;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q6"> (1) Αλεύρι σίτου, νερό, ζύμη, μικρή ποσότητα αλατιού, γάλα, γιαούρτι, βούτυρο</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q6"> (2) Αλεύρι σίτου, νερό, ζύμη και μικρή ποσότητα αλατιού</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q6"> (3) Αλεύρι σίτου, νερό, ζύμη, μικρή ποσότητα αλατιού, λιπαρές ύλες και μία από τις φυσικές γλυκαντικές ύλες</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q6"> (4) Αλεύρι σίτου, νερό, ζύμη, μικρή ποσότητα αλατιού, γάλα, γιαούρτι, βούτυρο και μία από τις φυσικές γλυκαντικές ύλες</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q7 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    7. Τι κύριες διογκωτικές ουσίες χρησιμοποιούνται στα αρτοσκευάσματα;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q7"> (1) Μαγιά</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q7"> (2) Μπέικιν πάουντερ</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q7"> (3) Σόδα</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q7"> (4) Όλα τα παραπάνω</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q8 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    8. Τι χρώμα έχει ένα ποιοτικά καλό αλεύρι;
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="radio" name="q8"> (1) Ελαφρά υποκίτρινο και γυαλιστερό</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q8"> (2) Φωτεινό και άσπρο</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q8"> (3) Σκούρο καφέ</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q8"> (4) Ανοιχτό καφέ και γυαλιστερό</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q9 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    9. Η μαγιά είναι ένας σακχαρομύκητας, του οποίου η επιστημονική ονομασία είναι:
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q9"> (1) Sacchraromyces</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q9"> (2) Sacchraromyces exiges</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q9"> (3) Saccharomyces cerevisiae</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q9"> (4) Saccharomyces cariocanus</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q10 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    10. Ο κρόκος του αβγού…
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q10"> (1) ενισχύει τη δομή του πλέγματος της γλουτένης</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q10"> (2) εγκλωβίζει φυσαλίδες αέρος και κάνει αφρό</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q10"> (3) μειώνει την αντίσταση της γλουτένης και μαλακώνει την υφή</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q10"> (4) δεν επηρεάζει τη γλουτένη, αλλά με τον εγκλωβισμό φυσαλίδων αέρος κάνει αφρό</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q11 -->
+<div class="question" data-type="multi">
+  <div class="q-text">
+    11. Επιλέξτε τρεις (3) υδατοδιαλυτές βιταμίνες.
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="checkbox" name="q11"> (1) Βιταμίνη Α</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q11"> (2) Βιταμίνη Β</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q11"> (3) Φολικό οξύ</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q11"> (4) Βιταμίνη C</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q12 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    12. Τι αποτελεί κατηγορία θρεπτικών συστατικών;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q12"> (1) Υδατάνθρακες</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q12"> (2) Πρωτεΐνες</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q12"> (3) Βιταμίνες</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q12"> (4) Όλα τα παραπάνω</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q13 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    13. Υλικά για παρασκευή αρτοποιημάτων για ασθενείς με δυσανεξία στη λακτόζη. Τι θα συμπεριλάβετε;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q13"> (1) ζέα, βρώμη, όλυρα</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q13"> (2) σιτάρι, κριθάρι, σίκαλη, καμούτ</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q13"> (3) ρύζι, σόργο, κεχρί, κινόα, φαγόπυρο</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q13"> (4) ρύζι, σόργο, σίκαλη, καμούτ</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q14 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    14. Τι είναι το συζευγμένο λινελαϊκό οξύ (CLA);
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q14"> (1) Ένα από τα κορεσμένα «κακά» λιπαρά</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q14"> (2) Ένα από τα «καλά» λιπαρά οξέα</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q14"> (3) Λιποδιαλυτή βιταμίνη</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q14"> (4) Υδατοδιαλυτή βιταμίνη</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q15 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    15. Το αλάτι…
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q15"> (1) αυξάνει την ταχύτητα ζυμώσεως</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q15"> (2) μειώνει την ταχύτητα ζυμώσεως</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q15"> (3) δεν αλλάζει την ταχύτητα ζυμώσεως</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q15"> (4) αλλάζει ή μειώνει την ταχύτητα ζυμώσεως ανάλογα με τα υπόλοιπα συστατικά</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q16 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    16. Από τι συστατικά αποτελείται η σοκολάτα γάλακτος;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q16"> (1) Βούτυρο κακάο, ζάχαρη, γάλα ή σκόνη γάλακτος</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q16"> (2) Κακαόμαζα, ζάχαρη και γάλα ή σκόνη γάλακτος</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q16"> (3) Κακαόμαζα, βούτυρο κακάο και ζάχαρη</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q16"> (4) Βούτυρο κακάο και ζάχαρη</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q17 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    17. Είστε αρτοποιός και θέλετε να παρασκευάσετε μπισκότα. Τι είδος αλεύρι θα χρησιμοποιήσετε;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q17"> (1) Δυνατό, με μαγιά</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q17"> (2) Αδύνατο</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q17"> (3) Μέτριο</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q17"> (4) Μέτριο, με μαγιά</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q18 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    18. Η άχνη ζάχαρη…
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q18"> (1) ενδείκνυται για πασπάλισμα</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q18"> (2) έχει την τάση να σβολιάζει</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q18"> (3) διαλύεται γρηγορότερα και χρησιμοποιείται σε ζυμάρια με λίγο νερό, όπως στα προϊόντα μαρέγκας</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q18"> (4) διαλύεται δύσκολα και δεν χρησιμοποιείται στα προϊόντα μαρέγκας</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- ========================================= -->
+<!-- ΕΝΟΤΗΤΑ 2: Διαδικασίες παραγωγής & εξοπλισμός -->
+<!-- ========================================= -->
+<h2>Ενότητα 2: Διαδικασίες παραγωγής &amp; εξοπλισμός</h2>
+
+<!-- Q19 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    19. Κατά την τεχνική ανάμιξης ο αρτοποιός…
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q19"> (1) ελέγχει την ομοιομορφία και καταλληλότητα του παρασκευασμένου μείγματος</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q19"> (2) χρησιμοποιεί την απαιτούμενη αναλογία συστατικών με βάση τη συνταγή και τα εργαλεία ζύγισης</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q19"> (3) αναμειγνύει τα απαιτούμενα υλικά, τηρώντας τον προκαθορισμένο χρόνο και χρησιμοποιώντας μίξερ</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q19"> (4) δίνει σχήμα στο παρασκευασμένο μείγμα με τη χρήση εξοπλισμού</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q20 -->
+<div class="question" data-type="multi">
+  <div class="q-text">
+    20. Επιλέξτε τρεις (3) διαδικασίες που πρέπει να πραγματοποιηθούν κατά τη διαδικασία της έμψησης.
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="checkbox" name="q20"> (1) Ο αρτοποιός διακρίνει αν το προϊόν έχει το κατάλληλο μέγεθος</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q20"> (2) Ο αρτοποιός επιλέγει την κατάλληλη θερμοκρασία</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q20"> (3) Ο αρτοποιός παρακολουθεί τη διαδικασία του ψησίματος</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="checkbox" name="q20"> (4) Ο αρτοποιός ενισχύει το αισθητικό αποτέλεσμα με τη χρήση κατάλληλων υλικών</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q21 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    21. Κατά τη διαδικασία της σχηματοποίησης ο αρτοποιός δίνει σχήμα στα τεμάχια του προϊόντος με τη χρήση…
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q21"> (1) ζυγαριάς, ζυγοκοπτικού, κορδέλας μαχαιριού</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q21"> (2) ξύστρας, ξυραφιού, κορνέ</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q21"> (3) στρογγυλοποιητών</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q21"> (4) μορφοποιητών</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q22 -->
+<div class="question" data-type="multi">
+  <div class="q-text">
+    22. Τι πρέπει να γνωρίζετε κατά τη διαδικασία της μορφοποίησης της ζύμης για παραγωγή αρτοποιημάτων; Επιλέξτε τρία (3).
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="checkbox" name="q22"> (1) Λόγω εμπειρίας πρέπει να γνωρίζετε τον βαθμό ομοιομορφίας της ζύμης</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q22"> (2) Πρέπει να διαμορφώνετε τα προϊόντα σύμφωνα με τα πρότυπα αισθητικής που έχετε θέσει</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q22"> (3) Πρέπει να ενισχύετε το αισθητικό αποτέλεσμα με κατάλληλα υλικά</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q22"> (4) Πρέπει να γνωρίζετε τις προδιαγραφές που θέτει ο νόμος σχετικά με τα βάρη</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q23 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    23. Ο κλίβανος πρέπει να διαθέτει…
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="radio" name="q23"> (1) ειδικό θερμοστάτη για τη ρύθμιση και θερμόμετρο για την ένδειξη της θερμοκρασίας</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q23"> (2) ειδικό μηχανισμό στην πόρτα για αποφυγή ατυχημάτων</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q23"> (3) κουμπί διακοπής λειτουργίας</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q23"> (4) κουμπί έναρξης λειτουργίας</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q24 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    24. Ο έλεγχος των παραμέτρων εξοπλισμού παραγωγής γίνεται κατά τον έλεγχο…
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="radio" name="q24"> (1) της παραγωγικής διαδικασίας</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q24"> (2) των πρώτων υλών</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q24"> (3) του τελικού προϊόντος</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q24"> (4) των πρώτων υλών και της παραγωγικής διαδικασίας</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q25 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    25. Στη διαδικασία της μορφοποίησης ο αρτοποιός…
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q25"> (1) μετατρέπει μέσω ψησίματος το διαμορφωμένο υλικό σε προϊόν προς πώληση</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q25"> (2) δίνει σχήμα στο παρασκευασμένο μείγμα με τη χρήση ζυγοκοπτικού μηχανήματος</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q25"> (3) παράγει το κατάλληλο μείγμα ζύμης για κάθε είδος άρτου</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q25"> (4) αναμειγνύει τα απαιτούμενα υλικά, τηρώντας προκαθορισμένο χρόνο και χρησιμοποιώντας μίξερ</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q26 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    26. Στην παρασκευή της σφολιάτας ο αρτοποιός επεξεργάζεται το μείγμα και του δίνει την απαιτούμενη μορφή, ώστε να λάβει το κατάλληλο πάχος για την παρασκευή των γλυκών.
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="radio" name="q26"> (1) Σωστό</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q26"> (2) Λάθος</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q27 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    27. Σε πόσους βαθμούς Κελσίου εμψήνεται το ψωμί του τοστ;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q27"> (1) 140–150</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q27"> (2) 180–200</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q27"> (3) 200–220</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q27"> (4) 150–170</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q28 -->
+<div class="question" data-type="multi">
+  <div class="q-text">
+    28. Επιλέξτε τρία (3) απλά αρτοσκευάσματα.
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="checkbox" name="q28"> (1) Παξιμάδια</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="checkbox" name="q28"> (2) Μουστοκούλουρα</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q28"> (3) Φρυγανιές</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q28"> (4) Κριτσίνια</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q29 -->
+<div class="question" data-type="multi">
+  <div class="q-text">
+    29. Επιλέξτε τρία (3) μηχανήματα των παραγωγικών εγκαταστάσεων άρτου και αρτοσκευασμάτων.
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="checkbox" name="q29"> (1) Αρτοκλίβανος</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q29"> (2) Στόφα</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="checkbox" name="q29"> (3) Κλιμακοστάσιο</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q29"> (4) Ψυγεία</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q30 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    30. Ως αρτοποιός ποιες εργασίες θα πρέπει να ολοκληρώσετε κατά την έμψηση;
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="radio" name="q30"> (1) Διόγκωση, Κλιβανισμό, Έλεγχο</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q30"> (2) Παρασκευή σφολιάτας-φύλλου, Σχηματοποίηση, Γέμισμα-στόλισμα</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q30"> (3) Αναλογία συστατικών, Τεχνική ανάμιξης, Έλεγχο συνεκτικότητας ζύμης</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q30"> (4) Αναλογία συστατικών, Σχηματοποίηση, Γέμισμα-στόλισμα</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q31 -->
+<div class="question" data-type="multi">
+  <div class="q-text">
+    31. Επιλέξτε τρεις (3) εργασίες που πραγματοποιούνται κατά την παρασκευή της ζύμης.
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="checkbox" name="q31"> (1) Αναλογία συστατικών</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="checkbox" name="q31"> (2) Κοπή - ζύγιση</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q31"> (3) Τεχνική ανάμιξης</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q31"> (4) Έλεγχος συνεκτικότητας ζύμης</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- ========================================= -->
+<!-- ΕΝΟΤΗΤΑ 3: Υγιεινή, ασφάλεια τροφίμων & εργασίας, HACCP -->
+<!-- ========================================= -->
+<h2>Ενότητα 3: Υγιεινή, ασφάλεια τροφίμων &amp; εργασίας, HACCP</h2>
+
+<!-- Q32 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    32. Τα εργαλεία, τα σκεύη και τα μηχανήματα που έχουν χρησιμοποιηθεί θα πρέπει να πλένονται…
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q32"> (1) την επόμενη ημέρα</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q32"> (2) στην επόμενη βάρδια</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q32"> (3) αμέσως μετά τη χρήση τους</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q32"> (4) κατά τη διάρκεια της χρήσης τους</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q33 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    33. Είστε αρτοποιός και θέλετε να συντηρήσετε τα φρούτα με τη μέθοδο της ξήρανσης. Τι ενέργειες θα ακολουθήσετε;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q33"> (1) Τα τοποθετείτε στην κατάψυξη στην αρχική τους σύσταση σε θερμοκρασία τουλάχιστον -18 °C</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q33"> (2) Θερμαίνετε/βράζετε τα φρούτα και τα αποθηκεύετε σε μεταλλικά δοχεία ή γυάλινα βάζα</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q33"> (3) Αφαιρείτε το μεγαλύτερο μέρος του νερού και τα αποθηκεύετε σε μέρος ψυχρό, ξηρό και προστατευμένο από τον αέρα</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q33"> (4) Τα τοποθετείτε στην κατάψυξη σε θερμοκρασία -18 °C και πάνω</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q34 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    34. Ένας εργαζόμενος παθαίνει ατύχημα κατά τη μετάβασή του σε εργασία που του έχει αναθέσει η Διοίκηση, και είναι ανίκανος για εργασία για περισσότερες από τρεις (3) ημέρες. Τι ισχύει;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q34"> (1) Δεν θεωρείται εργατικό ατύχημα, οπότε ο Νόμος δεν του παρέχει προστασία</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q34"> (2) Θεωρείται εργατικό και δικαιούται αναρρωτική άδεια με αποδοχές</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q34"> (3) Θεωρείται εργατικό και δικαιούται αναρρωτική άδεια άνευ αποδοχών</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q34"> (4) Δεν θεωρείται εργατικό και υποχρεούται σε παραίτηση</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q35 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    35. Οι συνθήκες θερμοκρασίας και υγρασίας κατά την αποθήκευση δεν επηρεάζουν την ασφάλεια των τροφίμων.
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q35"> (1) Σωστό</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q35"> (2) Λάθος</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q36 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    36. Η πιθανότητα να ρυπανθεί ο εισπνεόμενος αέρας ή να προκληθεί διαρροή καυσαερίων ή/και έλλειψη οξυγόνου υπάρχει όταν…
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q36"> (1) η θερμοκρασία του φούρνου μεταβάλλεται ανεξέλεγκτα</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q36"> (2) ο αρτοκλίβανος με υγραέριο/φυσικό αέριο δεν έχει σύστημα αυτόματης διακοπής παροχής</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q36"> (3) το σύστημα απαγωγής καυσαερίων δεν είναι κατάλληλα σχεδιασμένο/κατασκευασμένο, δεν καθαρίζεται και δεν ελέγχεται τακτικά</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q36"> (4) ο φούρνος δεν διαθέτει κουμπί διακοπής λειτουργίας</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q37 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    37. Ο εργοδότης δεν είναι υποχρεωμένος να επιβλέπει την ορθή εφαρμογή των μέτρων Υγιεινής και Ασφάλειας της εργασίας.
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q37"> (1) Σωστό</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q37"> (2) Λάθος</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q38 -->
+<div class="question" data-type="multi">
+  <div class="q-text">
+    38. Ένας ανιχνευτής καπνού ενεργοποιεί το σύστημα συναγερμού στους χώρους εργασίας. Επιλέξτε τρεις (3) ενδεδειγμένες ενέργειες.
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="checkbox" name="q38"> (1) Χρήση των οδών διαφυγής για ασφαλή εκκένωση βάσει σημάνσεων</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q38"> (2) Ειδοποίηση της πυροσβεστικής υπηρεσίας</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="checkbox" name="q38"> (3) Απενεργοποίηση του συστήματος συναγερμού</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q38"> (4) Χρήση των πυροσβεστικών μέσων της επιχείρησης σύμφωνα με οδηγίες</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q39 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    39. Στην υγιεινή του προσωπικού, αν ο κίνδυνος είναι (1) μικροβιολογικός, η πιθανή αιτία (2) ο πλημμελής καθαρισμός των χεριών και η διορθωτική ενέργεια (3) η εκπαίδευση του προσωπικού. Ποιος συνδυασμός είναι σωστός;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q39"> (1) (1) μικροβιολογικός, (2) τα ξένα σώματα, (3) η απολύμανση του δικτύου</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q39"> (2) (1) φυσικός, (2) η χρήση γαντιών, (3) η εκπαίδευση του προσωπικού</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q39"> (3) (1) μικροβιολογικός, (2) ο πλημμελής καθαρισμός των χεριών, (3) η εκπαίδευση του προσωπικού</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q39"> (4) (1) φυσικός, (2) τα ξένα σώματα, (3) η απολύμανση του δικτύου</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q40 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    40. Οι εργοδότες όλων των επιχειρήσεων είναι υποχρεωμένοι να προσλάβουν έναν ιατρό εργασίας για το προσωπικό.
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q40"> (1) Σωστό</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q40"> (2) Λάθος</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q41 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    41. Ποιο στοιχείο ΔΕΝ αποτελεί υποχρέωση των υπεύθυνων επιχειρήσεων τροφίμων σχετικά με την υγιεινή, με βάση τον Κανονισμό 852/2004;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q41"> (1) Γενικές και ειδικές απαιτήσεις υγιεινής</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q41"> (2) Ανάλυση κινδύνων και κρίσιμα σημεία ελέγχου</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q41"> (3) Διατήρηση της ψυκτικής αλυσίδας</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q41"> (4) Καθορισμός μέγιστων επιτρεπτών επιπέδων για ουσίες που επιμολύνουν τα τρόφιμα</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q42 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    42. Το μίξερ που χρησιμοποιείτε δεν διαθέτει κατάλληλη χοάνη για ομαλή ροή υλικών και μείωση εκπομπών σκόνης. Τι πρέπει να κάνετε;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q42"> (1) Χρήση κατάλληλης μάσκας (μέσο ατομικής προστασίας αναπνοής)</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q42"> (2) Αντικατάσταση του μίξερ με νέου τύπου, όπου το δοχείο ασφαλίζει και μπορεί να ανατρέπεται μηχανικά</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q42"> (3) Συντήρηση του υπάρχοντος μίξερ</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q42"> (4) Χρήση γαντιών</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q43 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    43. Τι είναι η «έρευνα εργατικών ατυχημάτων»;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q43"> (1) Έλεγχος εργασιακού περιβάλλοντος και μετρήσεις κινδύνων για τη λήψη μέτρων</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q43"> (2) Έλεγχος κάθε χώρου εργασίας για τήρηση διατάξεων νομοθεσίας Υ&Α</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q43"> (3) Έρευνα αιτίων σοβαρών και θανατηφόρων εργατικών ατυχημάτων και επαγγελματικών νόσων</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q43"> (4) Έρευνα «ρουτίνας» μία φορά τον χρόνο</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q44 -->
+<div class="question" data-type="multi">
+  <div class="q-text">
+    44. Επιλέξτε τρεις (3) στόχους του Ποιοτικού ελέγχου του τελικού προϊόντος.
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="checkbox" name="q44"> (1) Διαπίστωση παραλείψεων στα προηγούμενα στάδια</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q44"> (2) Πληροφόρηση αρχών και καταναλωτή για τις τελικές προδιαγραφές</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="checkbox" name="q44"> (3) Έλεγχος συγκεκριμένων ιδιοτήτων</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="checkbox" name="q44"> (4) Διασφάλιση της ορθότητας του χρόνου ζωής</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q45 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    45. Η δυνατότητα πρόσβασης για τα άτομα με αναπηρίες αποτελεί κριτήριο που πρέπει να τηρείται σε επιχειρήσεις που συγχρηματοδοτούνται από Ταμεία της Ε.Ε.
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="radio" name="q45"> (1) Σωστό</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q45"> (2) Λάθος</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q46 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    46. Τι από τα παρακάτω αποτελεί απαραίτητο κατασκευαστικό στοιχείο για το κλιμακοστάσιο;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q46"> (1) Τοποθέτηση προστατευτικού κιγκλιδώματος και από τις δύο πλευρές</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q46"> (2) Διατήρηση της σκάλας σε άριστη κατάσταση με τακτικό καθαρισμό</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q46"> (3) Τοποθέτηση φωτιστικών ασφαλείας</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q46"> (4) Όλα τα παραπάνω</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q47 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    47. To HACCP είναι σύστημα που προσδιορίζει, αξιολογεί και ελέγχει κινδύνους που σχετίζονται με την ασφάλεια του τροφίμου.
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="radio" name="q47"> (1) Σωστό</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q47"> (2) Λάθος</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- ========================================= -->
+<!-- ΕΝΟΤΗΤΑ 4: Οργάνωση επιχείρησης, marketing, οικονομικά & εργασιακά -->
+<!-- ========================================= -->
+<h2>Ενότητα 4: Οργάνωση επιχείρησης, marketing, οικονομικά &amp; εργασιακά</h2>
+
+<!-- Q48 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    48. Πώς ονομάζεται η ορθολογιστική οργάνωση ανθρώπων, υλικών, ενέργειας, εξοπλισμού και διαδικασιών σε εργασιακές δραστηριότητες που παράγουν συγκεκριμένο τελικό αποτέλεσμα;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q48"> (1) Παραγωγική διαδικασία</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q48"> (2) Οργανωτική διαδικασία</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q48"> (3) Αναπτυξιακή διαδικασία</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q48"> (4) Επιχειρησιακή διαδικασία</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q49 -->
+<div class="question" data-type="multi">
+  <div class="q-text">
+    49. Συντάσσετε λίστα προϊόντων και υπηρεσιών σε σχέδιο marketing. Ποια δύο στοιχεία θα συμπεριλάβετε σχετικά με την οικονομική διαχείριση ενός αρτοποιείου;
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="checkbox" name="q49"> (1) Κοστολόγιο παρασκευασμάτων - Τιμολόγηση προϊόντος</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="checkbox" name="q49"> (2) Οργάνωση της αποθήκης</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="checkbox" name="q49"> (3) Επιλογή και εκπαίδευση συνεργατών</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q49"> (4) Επενδύσεις - Χρηματοδοτική μίσθωση (leasing)</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q50 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    50. Ποιος είναι ο καλύτερος τρόπος προώθησης και διαφήμισης ενός προϊόντος αρτοποιίας στη σύγχρονη ψηφιακή πραγματικότητα;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q50"> (1) Εφημερίδες</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q50"> (2) Ραδιόφωνο</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q50"> (3) Διαδίκτυο</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q50"> (4) Περιοδικά</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q51 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    51. Πώς εκδηλώνονται οι διακρίσεις σύμφωνα με την ευρωπαϊκή νομοθεσία κατά των διακρίσεων;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q51"> (1) Άμεση διάκριση</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q51"> (2) Έμμεση διάκριση</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q51"> (3) Παρενόχληση</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q51"> (4) Όλες οι παραπάνω</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q52 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    52. Η μίσθωση κατά την οποία το προσωπικό εκπαιδεύεται στη χρήση εξειδικευμένου εξοπλισμού που αποκτήθηκε με leasing ονομάζεται…
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="radio" name="q52"> (1) μίσθωση με παροχή υπηρεσιών</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q52"> (2) κοινοπρακτική χρηματοδοτική μίσθωση</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q52"> (3) μίσθωση κατά παραγγελία</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q52"> (4) μίσθωση χωρίς παροχή υπηρεσιών</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q53 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    53. Ποια επιχείρηση αποκαλείται «ευέλικτη» στις σύγχρονες μορφές οργάνωσης;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q53"> (1) Η επιχείρηση που δεν ασχολείται με τις εσωτερικές λειτουργίες</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q53"> (2) Η επιχείρηση με δυνατότητα να μεταμορφώνεται εύκολα</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q53"> (3) Εκμεταλλεύεται συνέργειες σε συγκεκριμένη εφοδιαστική αλυσίδα</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q53"> (4) Εκμεταλλεύεται συνέργειες στη διευρυμένη εφοδιαστική αλυσίδα</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q54 -->
+<div class="question" data-type="multi">
+  <div class="q-text">
+    54. Επιλέξτε τρεις (3) δεξιότητες απαραίτητες για τον ταμειακό απολογισμό εσόδων - εξόδων.
+  </div>
+  <ul class="answers">
+    <li data-correct="true">
+      <label><input type="checkbox" name="q54"> (1) Κοινωνική δεξιότητα</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q54"> (2) Επιχειρηματική δεξιότητα</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q54"> (3) Οργανωτική δεξιότητα</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="checkbox" name="q54"> (4) Τεχνική δεξιότητα</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q55 -->
+<div class="question" data-type="multi">
+  <div class="q-text">
+    55. Επιλέξτε τρία (3) στοιχεία που λαμβάνονται υπόψη κατά την κατάρτιση των εργασιακών όρων.
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="checkbox" name="q55"> (1) Το βάρος του σώματος</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q55"> (2) Η τυπική μόρφωση</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q55"> (3) Η επαγγελματική εμπειρία</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="checkbox" name="q55"> (4) Η ικανότητα επικοινωνίας και χειρισμού του εξοπλισμού</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<!-- Q56 -->
+<div class="question" data-type="single">
+  <div class="q-text">
+    56. Τι είναι η Κεφαλαιακή ή Χρηματοδοτική Μίσθωση;
+  </div>
+  <ul class="answers">
+    <li data-correct="false">
+      <label><input type="radio" name="q56"> (1) Μορφή leasing που γίνεται σε συνεργασία με μεσίτες ακινήτων</label>
+    </li>
+    <li data-correct="true">
+      <label><input type="radio" name="q56"> (2) Συμφωνία που καλύπτει το μεγαλύτερο μέρος της οικονομικής ζωής των παγίων που αποκτώνται</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q56"> (3) Συμφωνία όπου ο μισθωτής χρησιμοποιεί το αγαθό για περίοδο σημαντικά μικρότερη της χρήσιμης διάρκειας ζωής του</label>
+    </li>
+    <li data-correct="false">
+      <label><input type="radio" name="q56"> (4) Συμφωνία που καλύπτει μικρό μέρος της οικονομικής ζωής των παγίων</label>
+    </li>
+  </ul>
+  <div class="controls">
+    <button class="show-answer">Δείξε σωστές</button>
+    <button class="reset-answer">Καθάρισε επιλογές</button>
+  </div>
+</div>
+
+<script>
+  function clearHighlights(questionEl) {
+    questionEl.querySelectorAll(".answers li").forEach(li => {
+      li.classList.remove("correct-highlight", "wrong-highlight");
+    });
+  }
+
+  function showCorrectForQuestion(questionEl) {
+    clearHighlights(questionEl);
+    const answers = questionEl.querySelectorAll(".answers li");
+    answers.forEach(li => {
+      const input = li.querySelector("input");
+      const isCorrect = li.dataset.correct === "true";
+      const isChecked = input && input.checked;
+
+      if (isCorrect) {
+        li.classList.add("correct-highlight");
+      }
+      if (isChecked && !isCorrect) {
+        li.classList.add("wrong-highlight");
+      }
+    });
+  }
+
+  function resetQuestion(questionEl) {
+    clearHighlights(questionEl);
+    const inputs = questionEl.querySelectorAll("input[type='radio'], input[type='checkbox']");
+    inputs.forEach(i => {
+      i.checked = false;
+    });
+  }
+
+  // 👉 ΝΕΟ: υπολογισμός σκορ χωρίς να φανούν σωστές απαντήσεις
+  function calculateScore() {
+    const questions = document.querySelectorAll(".question");
+    let correctCount = 0;
+    let totalQuestions = questions.length;
+
+    questions.forEach(questionEl => {
+      let isCorrect = true;
+      const answers = questionEl.querySelectorAll(".answers li");
+      let anyChecked = false;
+
+      answers.forEach(li => {
+        const input = li.querySelector("input");
+        const isChecked = input && input.checked;
+        const isCorrectAnswer = li.dataset.correct === "true";
+
+        if (isChecked) {
+          anyChecked = true;
+        }
+
+        // Αν σωστή απάντηση δεν έχει επιλεγεί ή λάθος έχει επιλεγεί → λάθος ερώτηση
+        if (isCorrectAnswer && !isChecked) {
+          isCorrect = false;
+        }
+        if (!isCorrectAnswer && isChecked) {
+          isCorrect = false;
+        }
+      });
+
+      // Αν δεν έχουν επιλεγεί καθόλου απαντήσεις σε αυτή την ερώτηση,
+      // τη μετράμε ως λάθος (μη απαντημένη)
+      if (!anyChecked) {
+        isCorrect = false;
+      }
+
+      if (isCorrect) {
+        correctCount += 1;
+      }
+    });
+
+    const percentage = totalQuestions > 0
+      ? Math.round((correctCount / totalQuestions) * 100)
+      : 0;
+
+    const outputEl = document.getElementById("score-output");
+    if (outputEl) {
+      outputEl.innerHTML =
+        'Σωστές ερωτήσεις: <span class="percentage">' + correctCount +
+        ' / ' + totalQuestions + '</span>' +
+        '<span class="details">(' + percentage + '%)</span>';
+    }
+  }
+
+  function resetAllQuestions() {
+    const questions = document.querySelectorAll(".question");
+    questions.forEach(q => resetQuestion(q));
+    const outputEl = document.getElementById("score-output");
+    if (outputEl) {
+      outputEl.textContent = '';
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    // Υπάρχοντα κουμπιά ανά ερώτηση
+    document.querySelectorAll(".question .show-answer").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const questionEl = btn.closest(".question");
+        showCorrectForQuestion(questionEl);
+      });
+    });
+
+    document.querySelectorAll(".question .reset-answer").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const questionEl = btn.closest(".question");
+        resetQuestion(questionEl);
+      });
+    });
+
+    // 👉 ΝΕΑ κουμπιά για συνολικό σκορ
+    const calcBtn = document.getElementById("calc-score");
+    const resetAllBtn = document.getElementById("reset-all");
+
+    if (calcBtn) {
+      calcBtn.addEventListener("click", calculateScore);
+    }
+
+    if (resetAllBtn) {
+      resetAllBtn.addEventListener("click", resetAllQuestions);
+    }
+  });
+</script>
+
+
+</body>
+</html>
